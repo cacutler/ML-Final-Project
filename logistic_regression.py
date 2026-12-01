@@ -24,9 +24,9 @@ def main():#Claude generated some psuedocode for me that I used to implement the
     args = ap.parse_args()
     df = load(args.data_dir, args.airports)
     train, val, test = chrono_split(df)
-    if args.tune:
+    if args.tune:#Claude helped me implement the tuning portion for this logistic regression model
         rows = []
-        for C in []:
+        for C in [0.001, 0.01, 0.1, 1.0, 10.0, 100.0]:
             pipeline = build_pipeline(balanced=args.balanced, C=C)
             pipeline.fit(train[FEATURES], train["y"])
             rows.append({"C": C, "train_pr_auc": average_precision_score(train["y"], pipeline.predict_proba(train[FEATURES])[:, 1]), "val_pr_auc": average_precision_score(val["y"], pipeline.predict_proba(val[FEATURES])[:, 1])})
@@ -34,7 +34,6 @@ def main():#Claude generated some psuedocode for me that I used to implement the
         log = pd.DataFrame(rows).round(4)
         best = log.iloc[int(log["val_pr_auc"].argmax())]
         log["chosen"] = np.arange(len(log)) == int(log["val_pr_auc"].argmax())
-        log.to_csv(args.tune_out, index=False)
         settings = {"C": float(best["C"])}
     else:
         settings = {"C": LR_C}
