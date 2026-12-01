@@ -20,7 +20,6 @@ def main():#Claude generated some psuedocode for me that I used to implement the
     ap.add_argument("--airports", nargs="+", required=True)
     ap.add_argument("--balanced", action="store_true", help="use class_weight='balanced' (default: no class weights)")#Claude added this balanced flag
     ap.add_argument("--tune", action="store_true", help="run the hyperparameter search on train/validation")
-    ap.add_argument("--out", default="logistic_regression_results.csv")
     args = ap.parse_args()
     df = load(args.data_dir, args.airports)
     train, val, test = chrono_split(df)

@@ -4,12 +4,9 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import average_precision_score, precision_recall_curve, precision_score, recall_score, roc_auc_score, accuracy_score
 TARGET = "ARR_DEL15"
-# Columns every run needs for filtering, splitting, and the target.
-REQUIRED_COLS = ["FL_DATE", "ORIGIN", "CANCELLED", "DIVERTED", TARGET]
-# Known BEFORE departure: safe for the main models.
-PRE_DEPARTURE_COLS = ["DAY_OF_WEEK", "OP_UNIQUE_CARRIER", "DEST", "CRS_DEP_TIME", "CRS_ARR_TIME", "CRS_ELAPSED_TIME", "DISTANCE"]
-# Known only AFTER departure: use ONLY in the leakage experiment.
-LEAKAGE_COLS = ["DEP_DELAY", "DEP_DEL15", "TAXI_OUT", "WHEELS_OFF"]
+REQUIRED_COLS = ["FL_DATE", "ORIGIN", "CANCELLED", "DIVERTED", TARGET]# Columns every run needs for filtering, splitting, and the target.
+PRE_DEPARTURE_COLS = ["DAY_OF_WEEK", "OP_UNIQUE_CARRIER", "DEST", "CRS_DEP_TIME", "CRS_ARR_TIME", "CRS_ELAPSED_TIME", "DISTANCE"]# Known BEFORE departure: safe for the main models.
+LEAKAGE_COLS = ["DEP_DELAY", "DEP_DEL15", "TAXI_OUT", "WHEELS_OFF"]# Known only AFTER departure: use ONLY in the leakage experiment.
 ALL_COLS = REQUIRED_COLS + PRE_DEPARTURE_COLS + LEAKAGE_COLS
 CATEGORICAL = ["OP_UNIQUE_CARRIER", "DEST", "DAY_OF_WEEK", "dep_hour", "ORIGIN"]
 NUMERICAL = ["CRS_DEP_TIME", "CRS_ARR_TIME", "CRS_ELAPSED_TIME", "DISTANCE"]
@@ -25,8 +22,7 @@ N_ESTIMATORS = 300
 MIN_SAMPLES_LEAF = 50
 LR_MAX_ITERATIONS = 1000
 LR_C = 100.0
-#Claude generated some helper functions that I can use for all of the models I plan to create and use.
-def load(data_dir, airports, cols=None):
+def load(data_dir, airports, cols=None):#Claude generated some helper functions that I can use for all of the models I plan to create and use.
     """Load monthly BTS CSVs, keep chosen origin airports, drop cancelled/diverted/missing target.
     cols: extra columns to read (default: every column used anywhere in the project).
     Adds: y (0/1 target), date, month, dep_hour (scheduled departure hour).

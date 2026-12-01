@@ -19,7 +19,6 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-dir", default="./")
     ap.add_argument("--airports", nargs="+", required=True)
-    ap.add_argument("--out", default="baseline_results.csv")
     args = ap.parse_args()
     df = add_baseline_keys(load(args.data_dir, args.airports))
     train, val, test = chrono_split(df)
