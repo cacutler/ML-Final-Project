@@ -1,4 +1,4 @@
-from helpers import chrono_split, evaluate, load, best_f1_threshold, SEED, MAX_ITERATIONS, CATEGORICAL, NUMERICAL, FEATURES
+from helpers import chrono_split, evaluate, load, best_f1_threshold, SEED, MAX_ITERATIONS, CATEGORICAL, NUMERICAL, FEATURES, LEARNING_RATE, MAX_LEAF_NODES
 import argparse
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier
@@ -10,7 +10,7 @@ from sklearn.model_selection import KFold, cross_val_score, TimeSeriesSplit
 import numpy as np
 import matplotlib.pyplot as plt
 from sklearn.metrics import ConfusionMatrixDisplay, average_precision_score
-def build_pipeline(balanced=False, learning_rate=0.1, max_iterations=MAX_ITERATIONS, max_leaf_nodes=31):
+def build_pipeline(balanced=False, learning_rate=LEARNING_RATE, max_iterations=MAX_ITERATIONS, max_leaf_nodes=MAX_ITERATIONS):
     preprocessor = ColumnTransformer(transformers=[("cat", Pipeline([("imputer", SimpleImputer(strategy="most_frequent")), ("encoder", OrdinalEncoder(handle_unknown="use_encoded_value", unknown_value=-1))]), CATEGORICAL), ("num", Pipeline([("imputer", SimpleImputer(strategy="median"))]), NUMERICAL)])#Claude helped me rework the preprocessor pipeline for the hist gradient boosting model.
     model = HistGradientBoostingClassifier(categorical_features=list(range(len(CATEGORICAL))), class_weight="balanced" if balanced else None, early_stopping=False, learning_rate=learning_rate, max_iter=max_iterations, max_leaf_nodes=max_leaf_nodes, random_state=SEED)#Claude helped me in pointing out the parameters I should use for the hist gradient boosting classifier.
     return Pipeline([("prep", preprocessor), ("model", model)])
@@ -38,7 +38,7 @@ def main():
         log["chosen"] = np.arange(len(log)) == int(log["val_pr_auc"].argmax())
         settings = {"learning_rate": float(best["learning_rate"]), "max_iterations": int(best["max_iterations"]), "max_leaf_nodes": int(best["max_leaf_nodes"])}
     else:
-        settings = {"learning_rate": 0.1, "max_iterations": 200, "max_leaf_nodes": 31}
+        settings = {"learning_rate": LEARNING_RATE, "max_iterations": MAX_ITERATIONS, "max_leaf_nodes": MAX_LEAF_NODES}
     pipeline = build_pipeline(balanced=args.balanced, **settings)
     pipeline.fit(train[FEATURES], train["y"])
     s_val = pipeline.predict_proba(val[FEATURES])[:, 1]
