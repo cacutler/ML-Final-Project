@@ -26,7 +26,7 @@ def main():
     s_val = pipeline.predict_proba(val[LEAKAGE_FEATURES])[:, 1]
     s_test = pipeline.predict_proba(test[LEAKAGE_FEATURES])[:, 1]
     rows = []
-    name = "randomforest_balanced" if args.balanced else "randomforest"
+    name = "randomforest_balanced_leakage" if args.balanced else "randomforest_leakage"
     evaluate(name, val["y"], s_val, test["y"], s_test, rows)
     res = pd.DataFrame(rows).round(4)
     print(res.to_string(index=False))

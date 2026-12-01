@@ -28,7 +28,7 @@ def main():
         rows = []
         for leaf in [5, 20, 50]:
             for n_est in [100, 300]:
-                pipeline = build_pipeline(min_samples_leaf=leaf, n_estimators=n_est)
+                pipeline = build_pipeline(balanced=args.balanced, min_samples_leaf=leaf, n_estimators=n_est)
                 pipeline.fit(train[FEATURES], train["y"])
                 rows.append({"min_samples_leaf": leaf, "n_estimators": n_est, "train_pr_auc": average_precision_score(train["y"], pipeline.predict_proba(train[FEATURES])[:, 1]), "val_pr_auc": average_precision_score(val["y"], pipeline.predict_proba(val[FEATURES])[:, 1])})
                 print(rows[-1])
