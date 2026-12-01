@@ -1,4 +1,4 @@
-from helpers import chrono_split, evaluate, load, best_f1_threshold, SEED, LR_MAX_ITERATIONS, LEAKAGE_CATEGORICAL, LEAKAGE_NUMERICAL, LEAKAGE_FEATURES
+from helpers import chrono_split, evaluate, load, best_f1_threshold, SEED, LR_MAX_ITERATIONS, LEAKAGE_CATEGORICAL, LEAKAGE_NUMERICAL, LEAKAGE_FEATURES, LR_C
 import argparse
 import pandas as pd
 from sklearn.linear_model import LogisticRegression

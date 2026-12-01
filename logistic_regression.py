@@ -1,4 +1,4 @@
-from helpers import chrono_split, evaluate, load, best_f1_threshold, SEED, LR_MAX_ITERATIONS, CATEGORICAL, NUMERICAL, FEATURES
+from helpers import chrono_split, evaluate, load, best_f1_threshold, SEED, LR_MAX_ITERATIONS, CATEGORICAL, NUMERICAL, FEATURES, LR_C
 import argparse
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
@@ -9,19 +9,36 @@ from sklearn.impute import SimpleImputer
 from sklearn.model_selection import KFold, cross_val_score, TimeSeriesSplit
 import numpy as np
 import matplotlib.pyplot as plt
-from sklearn.metrics import ConfusionMatrixDisplay
+from sklearn.metrics import ConfusionMatrixDisplay, average_precision_score
+def build_pipeline(balanced: bool = False, C=LR_C):
+    preprocessor = ColumnTransformer(transformers=[("num", Pipeline([("imputer", SimpleImputer(strategy="median")), ("scaler", StandardScaler())]), NUMERICAL), ("cat", Pipeline([("imputer", SimpleImputer(strategy="most_frequent")), ("encoder", OneHotEncoder(handle_unknown="ignore"))]), CATEGORICAL)])#Claude fixed some errors I had with my preprocessor.
+    model = LogisticRegression(class_weight="balanced" if balanced else None, max_iter=LR_MAX_ITERATIONS, random_state=SEED, C=C)
+    return Pipeline([("prep", preprocessor), ("model", model)])
 def main():#Claude generated some psuedocode for me that I used to implement the pipeline and model training.
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-dir", default="./")
     ap.add_argument("--airports", nargs="+", required=True)
     ap.add_argument("--balanced", action="store_true", help="use class_weight='balanced' (default: no class weights)")#Claude added this balanced flag
+    ap.add_argument("--tune", action="store_true", help="run the hyperparameter search on train/validation")
     ap.add_argument("--out", default="logistic_regression_results.csv")
     args = ap.parse_args()
     df = load(args.data_dir, args.airports)
     train, val, test = chrono_split(df)
-    preprocessor = ColumnTransformer(transformers=[("num", Pipeline([("imputer", SimpleImputer(strategy="median")), ("scaler", StandardScaler())]), NUMERICAL), ("cat", Pipeline([("imputer", SimpleImputer(strategy="most_frequent")), ("encoder", OneHotEncoder(handle_unknown="ignore"))]), CATEGORICAL)])#Claude fixed some errors I had with my preprocessor.
-    model = LogisticRegression(class_weight="balanced" if args.balanced else None, max_iter=LR_MAX_ITERATIONS, random_state=SEED)
-    pipeline = Pipeline([("prep", preprocessor), ("model", model)])
+    if args.tune:
+        rows = []
+        for C in []:
+            pipeline = build_pipeline(balanced=args.balanced, C=C)
+            pipeline.fit(train[FEATURES], train["y"])
+            rows.append({"C": C, "train_pr_auc": average_precision_score(train["y"], pipeline.predict_proba(train[FEATURES])[:, 1]), "val_pr_auc": average_precision_score(val["y"], pipeline.predict_proba(val[FEATURES])[:, 1])})
+            print(rows[-1])
+        log = pd.DataFrame(rows).round(4)
+        best = log.iloc[int(log["val_pr_auc"].argmax())]
+        log["chosen"] = np.arange(len(log)) == int(log["val_pr_auc"].argmax())
+        log.to_csv(args.tune_out, index=False)
+        settings = {"C": float(best["C"])}
+    else:
+        settings = {"C": LR_C}
+    pipeline = build_pipeline(balanced=args.balanced, **settings)
     pipeline.fit(train[FEATURES], train["y"])
     s_val = pipeline.predict_proba(val[FEATURES])[:, 1]
     s_test = pipeline.predict_proba(test[FEATURES])[:, 1]
