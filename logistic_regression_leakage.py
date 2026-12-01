@@ -26,7 +26,7 @@ def main():#Claude generated some psuedocode for me that I used to implement the
     s_val = pipeline.predict_proba(val[LEAKAGE_FEATURES])[:, 1]
     s_test = pipeline.predict_proba(test[LEAKAGE_FEATURES])[:, 1]
     rows = []
-    name = "logreg_balanced" if args.balanced else "logreg"
+    name = "logreg_balanced_leakage" if args.balanced else "logreg_leakage"
     evaluate(name, val["y"], s_val, test["y"], s_test, rows)
     res = pd.DataFrame(rows).round(4)#Claude helped me write the results to the terminal and to a csv file.
     print(res.to_string(index=False))
